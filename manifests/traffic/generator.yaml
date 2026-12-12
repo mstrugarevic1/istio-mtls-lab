@@ -1,0 +1,46 @@
+# Calls every service once per second so Kiali has traffic to show.
+# POST /post is denied while the httpbin AuthorizationPolicy is active.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: traffic-generator
+  namespace: mesh
+  labels:
+    app.kubernetes.io/part-of: istio-mtls-lab
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: traffic-generator
+  namespace: mesh
+  labels:
+    app.kubernetes.io/name: traffic-generator
+    app.kubernetes.io/part-of: istio-mtls-lab
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: traffic-generator
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: traffic-generator
+        app.kubernetes.io/part-of: istio-mtls-lab
+    spec:
+      serviceAccountName: traffic-generator
+      containers:
+        - name: traffic-generator
+          image: curlimages/curl:8.11.1
+          command:
+            - /bin/sh
+            - -c
+            - |
+              while true; do
+                curl -s -o /dev/null -w "GET  httpbin/get  %{http_code}\n" --max-time 3 http://httpbin:8000/get
+                curl -s -o /dev/null -w "POST httpbin/post %{http_code}\n" --max-time 3 -X POST http://httpbin:8000/post
+                curl -s -o /dev/null -w "GET  whoami       %{http_code}\n" --max-time 3 http://whoami
+                sleep 1
+              done
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {cpu: 100m, memory: 128Mi}

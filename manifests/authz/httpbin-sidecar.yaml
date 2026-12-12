@@ -1,0 +1,26 @@
+# Sidecar mode: the httpbin sidecar enforces this policy.
+# Only the listed ServiceAccounts may call httpbin, and only with GET /get or GET /headers.
+# Every other request to httpbin gets HTTP 403.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: httpbin
+  namespace: mesh
+  labels:
+    app.kubernetes.io/part-of: istio-mtls-lab
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: httpbin
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/mesh/sa/client-allowed
+              - cluster.local/ns/mesh/sa/traffic-generator
+              - cluster.local/ns/mesh/sa/fortio
+      to:
+        - operation:
+            methods: ["GET"]
+            paths: ["/get", "/headers"]

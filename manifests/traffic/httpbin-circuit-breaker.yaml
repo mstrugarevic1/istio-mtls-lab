@@ -1,13 +1,13 @@
+# Allows one connection and one pending request, so concurrent load gets HTTP 503.
 apiVersion: networking.istio.io/v1
 kind: DestinationRule
 metadata:
-  name: httpbin-aggressive-circuit-breaker
+  name: httpbin-circuit-breaker
+  namespace: mesh
   labels:
-    app.kubernetes.io/name: httpbin-server
-    app.kubernetes.io/component: circuit-breaker
     app.kubernetes.io/part-of: istio-mtls-lab
 spec:
-  host: httpbin-server
+  host: httpbin
   trafficPolicy:
     tls:
       mode: ISTIO_MUTUAL
