@@ -1,14 +1,14 @@
+# Returns HTTP 503 for 50% of requests to whoami.
 apiVersion: networking.istio.io/v1
 kind: VirtualService
 metadata:
-  name: whoami-50-percent-503
+  name: whoami-faults
+  namespace: mesh
   labels:
-    app.kubernetes.io/name: whoami-server
-    app.kubernetes.io/component: fault-injection
     app.kubernetes.io/part-of: istio-mtls-lab
 spec:
   hosts:
-    - whoami-server
+    - whoami
   http:
     - fault:
         abort:
@@ -17,6 +17,6 @@ spec:
           httpStatus: 503
       route:
         - destination:
-            host: whoami-server
+            host: whoami
             port:
               number: 80
