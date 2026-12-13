@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: mesh
+  name: lab-mesh
   labels:
     app.kubernetes.io/part-of: istio-mtls-lab
     istio-injection: enabled
@@ -9,6 +9,6 @@ metadata:
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: external
+  name: lab-external
   labels:
     app.kubernetes.io/part-of: istio-mtls-lab
